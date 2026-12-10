@@ -1,65 +1,61 @@
 package adventofcode;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-// https://adventofcode.com/2022
+// https://adventofcode.com/2026
 class AdventOfCodeDay1 {
+    private final HashMap<Integer, Integer> result = new HashMap<>();
 
-    @ParameterizedTest
-    @CsvSource(value = {"A,X,4", "B,Y,5", "C,Z,6"})
-    void twoShapesAreSame(String myShape, String otherShape, int expectedScore) {
-        assertThat(playRockPaperScissor(myShape, otherShape)).isEqualTo(expectedScore);
+    @Test
+    void findNumberWithMostOccurrences() {
+        var input = List.of(1, 3, 1, 1, 3, 4, 5, 5, 5, 10);
+
+        var s = compute(input, Comparator.reverseOrder());
+        assertThat(s).contains(5, 1, 3 );
     }
 
-    @ParameterizedTest
-    @CsvSource(value = {"A,Y,1"})
-    void myShapeLoses(String myShape, String otherShape, int expectedScore) {
-        assertThat(playRockPaperScissor(myShape, otherShape)).isEqualTo(expectedScore);
-    }
+    List<Integer> compute(List<Integer> input, Comparator<Integer> comp) {
+        for (int n : input) {
+        if (result.containsKey(n)) {
+            result.put(n, result.get(n) + 1);
+        } else {
+            result.put(n, 1);
+        }}
 
-    private int playRockPaperScissor(String myShapeShortcut, String otherShapeShortcut) {
-        Shape myShape = Shape.of(myShapeShortcut);
-        Shape otherShape = Shape.of(otherShapeShortcut);
+        var s = result.entrySet().stream()
+            .sorted(Map.Entry.comparingByValue(comp))
+            .limit(3)
+            .map(e->e.getKey())
+            .toList();
 
-        if (Shape.Rock == myShape && Shape.Paper == otherShape) {
-            return myShape.getScore();
-        }
-        return myShape.getScore() + 3;
+
+        return s;
     }
 
     @Test
-    @Disabled
-    public void readInputFromFile() {
+    public void mostFrequentNumbers() {
+        List<Integer> input = FileReader.readRawInput(1, s -> Integer.parseInt(s));
 
-        //FileReader.readRawInput(1, s -> s)));
-
+        List<Integer> s = compute(input, Comparator.reverseOrder());
+        assertThat(s).contains(914, 162, 354 );
+        assertThat(52416072).isEqualTo(914 * 162 * 354);
     }
 
-    private enum Shape {
-        Paper(2), Scissor(3), Rock(1);
+    @Test
+    public void leastFrequentNumbers() {
+        List<Integer> input = FileReader.readRawInput(1, s -> Integer.parseInt(s));
 
-        private final int score;
-
-        Shape(int score) {
-            this.score = score;
-        }
-
-        public static Shape of(String shortcut) {
-            return switch (shortcut) {
-                case "B", "Y" -> Paper;
-                case "C" -> Scissor;
-                default -> Rock;
-            };
-        }
-
-        public int getScore() {
-            return score;
-        }
+        List<Integer> s = compute(input, Comparator.naturalOrder());
+        assertThat(s).contains(112, 332, 589 );
+        assertThat(21901376).isEqualTo(112 * 332 * 589);
     }
+
 }
